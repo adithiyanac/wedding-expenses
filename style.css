@@ -9,8 +9,11 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { -webkit-text-size-adjust: 100%; background: var(--bg); }
-body { margin: 0; color: var(--ink); font: 17px/1.4 -apple-system, system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+/* iPhone tints the strip behind the clock with the html colour, so that is plum */
+html { -webkit-text-size-adjust: 100%; background: var(--plum); }
+body { margin: 0; min-height: 100vh; min-height: 100dvh; background: var(--bg); color: var(--ink); font: 17px/1.4 -apple-system, system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+/* On short pages a home-screen app leaves out the clock strip, which lifts the bottom bar */
+@media (display-mode: standalone) { body { min-height: calc(100vh + env(safe-area-inset-top)); } }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; border: 0; background: none; padding: 0; touch-action: manipulation; }
 :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
@@ -91,6 +94,8 @@ label, .label { display: block; margin-top: 16px; font-size: 15px; font-weight: 
 label em { font-style: normal; font-weight: 400; color: var(--soft); }
 input:not([type=file]), select, textarea { display: block; width: 100%; min-width: 0; min-height: 50px; margin-top: 6px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background-color: var(--field); -webkit-appearance: none; appearance: none; font-size: 17px; font-weight: 400; text-align: left; }
 input::-webkit-date-and-time-value { text-align: left; }
+/* iPhones show an empty date box as blank, so say what to do */
+@supports (-webkit-touch-callout: none) { input[type=date][data-empty]::before { content: 'Choose date'; color: var(--soft); } }
 input::placeholder, textarea::placeholder { color: var(--soft); opacity: 1; }
 select { background-image: linear-gradient(45deg, transparent 50%, var(--soft) 50%), linear-gradient(-45deg, transparent 50%, var(--soft) 50%); background-size: 6px 6px; background-position: right 20px center, right 14px center; background-repeat: no-repeat; padding-right: 36px; }
 input.big { font: 650 34px/1.1 ui-rounded, -apple-system, system-ui, sans-serif; min-height: 66px; }
@@ -118,4 +123,4 @@ input.big { font: 650 34px/1.1 ui-rounded, -apple-system, system-ui, sans-serif;
 #viewer { width: 100vw; height: 100dvh; max-width: none; max-height: none; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); background: #000; color: #fff; }
 #viewer .close { color: #fff; padding: 0 20px; } #viewer img { display: block; width: 100%; height: calc(100% - 48px); object-fit: contain; }
 #toast { position: fixed; z-index: 9; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 92px); transform: translateX(-50%); width: max-content; max-width: 90vw; background: var(--ink); color: var(--card); border-radius: 14px; padding: 12px 18px; font-weight: 600; } #toast:empty { display: none; }
-.join { padding-top: 12px; } .hint ol { padding-left: 22px; } .hint { background: var(--card); border-radius: 16px; padding: 16px 18px; margin-top: 18px; }
+.join { padding-top: 12px; } .join input:not([type=file]) { background-color: var(--card); } .hint ol { padding-left: 22px; } .hint { background: var(--card); border-radius: 16px; padding: 16px 18px; margin-top: 18px; }

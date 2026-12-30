@@ -1,6 +1,6 @@
 importScripts('config.js');
 // Uses the network first so updates arrive at once, and the saved copy when offline.
-const SHELL = 'shell-v3';
+const SHELL = 'shell-v4';
 const FILES = ['./', 'style.css', 'app.js', 'config.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(SHELL).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

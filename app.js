@@ -38,7 +38,7 @@ function dueText(x) {
   return n < -1 ? `${-n} days late` : n === -1 ? '1 day late' : n === 0 ? 'Due today' : n === 1 ? 'Due tomorrow' : `Due ${nice(x.due)}`;
 }
 let toastTimer, shownStrip;
-function toast(t) { $('#toast').textContent = t; clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('#toast').textContent = ''; }, 3000); }
+function toast(t) { $('#toast').textContent = t; clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('#toast').textContent = ''; }, Math.max(3000, t.length * 80)); }
 
 /* ---------- Talking to the backend ---------- */
 async function api(action, extra = {}, who = me) {
@@ -97,8 +97,8 @@ function renderJoin() {
   if (!C.apiUrl) { main.innerHTML = '<div class="empty"><b>Almost ready</b>Add the Apps Script link to config.js. SETUP.md shows how.</div>'; return; }
   const installed = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
   const phone = /iPhone|iPad/.test(navigator.userAgent);
-  main.innerHTML = `${phone && !installed ? `<div class="hint"><b>Put this on your home screen first</b><ol><li>Tap the Share button in Safari</li><li>Tap Add to Home Screen</li><li>Open Wedding from your home screen and join there</li></ol></div>` : ''}
-    <form id="join" class="join"><label>Your name<input name="name" autocomplete="given-name" maxlength="40" required></label>
+  main.innerHTML = `${phone && !installed ? `<div class="hint"><b>Put this on your home screen first</b><ol><li>Tap the menu next to the address at the bottom, then Share. On older iPhones, Share is its own button.</li><li>Tap View More if you see it, then Add to Home Screen</li><li>Open Wedding from your home screen and join there</li></ol></div>` : ''}
+    <form id="join" class="join"><label>Your name<input name="name" autocomplete="given-name" autocorrect="off" maxlength="40" required></label>
     <label>Family code<input name="code" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="XXXX-XXXX" required></label>
     <p class="error" role="alert"></p><button class="primary">Join</button></form>`;
 }
@@ -161,13 +161,14 @@ function renderAll() {
 }
 
 /* ---------- Sheets that slide up ---------- */
-function open(html) { sheet.innerHTML = html; if (!sheet.open) sheet.showModal(); sheet.scrollTop = 0; }
+const markDate = el => el.toggleAttribute('data-empty', !el.value);
+function open(html) { sheet.innerHTML = html; sheet.querySelectorAll('[type=date]').forEach(markDate); if (!sheet.open) sheet.showModal(); sheet.scrollTop = 0; }
 const head = t => `<div class="head"><h2 tabindex="-1" autofocus>${esc(t)}</h2><button type="button" class="close" data-act="close">Close</button></div>`;
 function whoField(sel) {
   const names = [...new Set([...data.people, me.name, sel])].filter(Boolean);
   return `<label>Paid by<select name="by">${names.map(n => opt(n, sel)).join('')}${opt('+', '', 'Someone else…')}</select></label>`;
 }
-const otherField = '<label id="other" hidden>Their name<input name="otherName" maxlength="40"></label>';
+const otherField = '<label id="other" hidden>Their name<input name="otherName" maxlength="40" autocorrect="off"></label>';
 
 function showExpense(x) {
   const paid = paidOf(x), left = leftOf(x);
@@ -192,11 +193,11 @@ function showForm(x) {
   <form id="expense" data-id="${esc(x?.id || uid())}" data-new="${x ? '' : 1}" novalidate>
     <label>Amount (${esc(C.currency)})<input class="big num" name="amount" inputmode="decimal" autocomplete="off" placeholder="0" value="${x ? plain(x.amount) : ''}"></label>
     <div class="seg" role="radiogroup" aria-label="Payment"><label><input type="radio" name="type" value="cash"${type === 'cash' ? ' checked' : ''}><span>Cash</span></label><label><input type="radio" name="type" value="due"${type === 'due' ? ' checked' : ''}><span>To be paid</span></label></div>
-    <label>What is it for?<input name="what" maxlength="120" autocomplete="off" value="${esc(x?.item)}"></label>
+    <label>What is it for?<input name="what" maxlength="120" autocomplete="off" autocorrect="off" value="${esc(x?.item)}"></label>
     <label>Event<select name="event">${[COMMON, ...eventList().map(e => e.name)].map(n => opt(n, x?.event || (ev === ALL ? COMMON : ev))).join('')}</select></label>
     <div data-for="due"><div class="two"><label>Pay by date<input type="date" name="due" value="${esc(x?.due)}"></label><label>Advance paid <em>(if any)</em><input name="advance" inputmode="decimal" autocomplete="off" placeholder="0" value="${x?.type === 'due' && first ? plain(first.amount) : ''}"></label></div></div>
     <div data-for="paid"><div class="two">${whoField(first?.by || me.name)}<label>Paid on<input type="date" name="date" value="${esc(first?.date || today())}"></label></div>${otherField}</div>
-    <div class="two"><label>Category<select name="category">${opt('', x ? null : '', 'Choose')}${[...new Set([...C.categories, x?.category].filter(Boolean))].map(c => opt(c, x?.category)).join('')}</select></label><label>Vendor <em>(optional)</em><input name="vendor" maxlength="80" autocomplete="off" value="${esc(x?.vendor)}"></label></div>
+    <div class="two"><label>Category<select name="category">${opt('', x ? null : '', 'Choose')}${[...new Set([...C.categories, x?.category].filter(Boolean))].map(c => opt(c, x?.category)).join('')}</select></label><label>Vendor <em>(optional)</em><input name="vendor" maxlength="80" autocomplete="off" autocorrect="off" value="${esc(x?.vendor)}"></label></div>
     <span class="label">Invoice</span><div class="photos" id="photos">${(x?.photos || []).map(p => `<div class="thumb" data-photo="${esc(p)}"><span>Loading…</span><button type="button" class="x" data-act="dropSaved" data-id="${esc(p)}">Remove</button></div>`).join('')}</div>
     <div class="two"><label class="plain pick">Take photo<input type="file" name="camera" accept="image/*" capture="environment"></label><label class="plain pick">From Photos<input type="file" name="library" accept="image/*" multiple></label></div>
     <label>Note <em>(optional)</em><textarea name="note" rows="2" maxlength="500">${esc(x?.note)}</textarea></label>
@@ -222,7 +223,7 @@ function showPay(x) {
 function showEvent(e) {
   open(`${head(e ? 'Edit event' : 'Add event')}
   <form id="event" data-was="${esc(e?.name)}" novalidate>
-    <label>Name<input name="title" maxlength="40" autocomplete="off" placeholder="Engagement" value="${esc(e?.name)}"></label>
+    <label>Name<input name="title" maxlength="40" autocomplete="off" autocorrect="off" placeholder="Engagement" value="${esc(e?.name)}"></label>
     <label>Date <em>(optional)</em><input type="date" name="date" value="${esc(e?.date)}"></label>
     <p class="error" role="alert"></p><button class="primary">${e ? 'Save changes' : 'Add event'}</button>
     ${e ? '<button type="button" class="plain danger" data-act="deleteEvent">Remove event</button><p class="soft note">Its expenses are kept and move to Common.</p>' : ''}
@@ -317,7 +318,10 @@ const actions = {
   pushOn: el => busy(el, 'Turning on…', async () => {
     // Must come first: iPhone only shows the question straight after a tap.
     if (await Notification.requestPermission() !== 'granted') throw new Error('Notifications were not allowed');
-    store.set('push', null); await shareSession(); await subscribe(); toast('Reminders are on');
+    store.set('push', null); await shareSession();
+    // An iPhone's notification service sometimes never answers.
+    await Promise.race([subscribe(), new Promise((_, no) => setTimeout(() => no(new Error('Your phone did not answer. Close Wedding, open it again and try once more.')), 30000))]);
+    toast('Reminders are on');
   }),
   pushTest: el => busy(el, 'Sending…', async () => { await api('pushTest', { endpoint: store.get('push') }); toast('Test sent'); }),
   pushOff: el => busy(el, 'Turning off…', async () => {
@@ -354,6 +358,7 @@ document.addEventListener('click', e => {
   else if (b.dataset.filter) { filter = b.dataset.filter; renderAll(); }
 });
 document.addEventListener('input', e => {
+  if (e.target.type === 'date') markDate(e.target);
   if (e.target.id === 'search') { query = e.target.value; renderAll(); }
   if (e.target.name === 'advance' || e.target.name === 'type') formState();
 });
