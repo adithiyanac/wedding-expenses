@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wedding Expenses</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#3d1238">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Wedding">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="bar"><h1 id="title">Wedding expenses</h1><button id="sync" type="button" data-act="sync" aria-live="polite"></button></div>
+<div id="events" role="group" aria-label="Event" hidden></div></header>
+<main id="main"></main>
+<nav id="nav" aria-label="Main" hidden>
+  <button type="button" data-tab="home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Home</button>
+  <button type="button" data-tab="due"><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg>To pay<b id="late" hidden></b></button>
+  <button type="button" data-tab="all"><svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9"/></svg>All</button>
+  <button type="button" class="add" data-act="add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add</button>
+</nav>
+<dialog id="sheet"></dialog>
+<dialog id="viewer"><button type="button" class="close" data-act="close">Close</button><img alt="Invoice photo"></dialog>
+<div id="toast" role="status"></div>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
